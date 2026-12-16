@@ -25,7 +25,7 @@ export default function QuickLinks({ links }: { links: QuickLink[] }) {
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">Snelle links</h1>
+                    <h1 className="text-3xl font-light">Snelle links</h1>
                     <p className="mt-1 text-muted-foreground">
                         Deze links staan voor iedereen op de startpagina,
                         bijvoorbeeld het rooster, het handboek of de webmail.

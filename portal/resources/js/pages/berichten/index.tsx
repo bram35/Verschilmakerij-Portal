@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { CalendarX, Lock, Paperclip, Pin, Plus } from 'lucide-react';
+import PrivateBadge from '@/components/private-badge';
 import { Button } from '@/components/ui/button';
 import { formatAbsence, formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -26,8 +27,8 @@ export default function PostsIndex({
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                    <h1 className="text-2xl font-semibold">Berichten</h1>
-                    {auth.user.is_admin && (
+                    <h1 className="text-3xl font-light">Berichten</h1>
+                    {auth.user.can_post && (
                         <div className="flex flex-wrap gap-2">
                             <Button asChild size="lg">
                                 <Link href={create()}>
@@ -95,7 +96,7 @@ export default function PostsIndex({
                                             </span>
                                         )}
                                         {post.is_new && (
-                                            <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                            <span className="rounded-full bg-sign px-2 py-0.5 text-xs font-bold text-sign-foreground">
                                                 Nieuw
                                             </span>
                                         )}
@@ -108,6 +109,7 @@ export default function PostsIndex({
                                         <span>
                                             {formatDate(post.created_at)}
                                         </span>
+                                        {post.is_private && <PrivateBadge />}
                                         {post.attachments_count > 0 && (
                                             <span className="inline-flex items-center gap-1">
                                                 <Paperclip className="size-3.5" />
@@ -183,7 +185,7 @@ function CategoryChip({
             href={href}
             preserveScroll
             className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium',
+                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium',
                 active
                     ? 'bg-accent text-foreground'
                     : 'text-muted-foreground hover:text-foreground',

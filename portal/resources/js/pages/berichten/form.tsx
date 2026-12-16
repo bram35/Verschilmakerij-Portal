@@ -1,35 +1,38 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowLeft, Paperclip } from 'lucide-react';
 import { useState } from 'react';
-import AvgNotice from '@/components/avg-notice';
 import FileRow from '@/components/file-row';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
+import RecipientPicker from '@/components/recipient-picker';
 import RichTextEditor from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { create as createAbsence } from '@/routes/absences';
 import { destroy as destroyAttachment, download } from '@/routes/attachments';
 import { index, show, store, update } from '@/routes/posts';
-import type { Category, Post } from '@/types';
+import type { Category, Person, Post } from '@/types';
 
 type Props = {
     post: Post | null;
     categories: Category[];
+    people: Person[];
 };
 
-export default function PostForm({ post, categories }: Props) {
+export default function PostForm({ post, categories, people }: Props) {
+    const { auth } = usePage().props;
     const isNew = post === null;
     const formProps = isNew ? store.form() : update.form(post.id);
     const [categoryId, setCategoryId] = useState<number | undefined>(
         post?.category_id ??
-            categories.find((c) => !c.admin_only && !c.is_absence)?.id ??
+            categories.find((c) => !c.admin_only)?.id ??
             categories[0]?.id,
     );
-    const isAbsenceCategory =
-        categories.find((c) => c.id === categoryId)?.is_absence ?? false;
+
+    const [chosenFiles, setChosenFiles] = useState<string[]>([]);
 
     const removeAttachment = (id: number, name: string) => {
         if (confirm(`Bijlage "${name}" verwijderen?`)) {
@@ -51,7 +54,7 @@ export default function PostForm({ post, categories }: Props) {
                     </Button>
                 </div>
 
-                <h1 className="text-2xl font-semibold">
+                <h1 className="text-3xl font-light">
                     {isNew ? 'Nieuw bericht' : 'Bericht bewerken'}
                 </h1>
 
@@ -108,9 +111,24 @@ export default function PostForm({ post, categories }: Props) {
                                     ))}
                                 </NativeSelect>
                                 <InputError message={errors.category_id} />
+                                <p className="text-sm text-muted-foreground">
+                                    Iemand ziek melden? Gebruik{' '}
+                                    <Link
+                                        href={createAbsence()}
+                                        className="font-medium text-foreground underline underline-offset-4"
+                                    >
+                                        Ziekmelding
+                                    </Link>
+                                    .
+                                </p>
                             </div>
 
-                            {isAbsenceCategory && <AvgNotice />}
+                            <RecipientPicker
+                                people={people}
+                                defaultSelected={post?.recipient_ids ?? []}
+                                defaultPrivate={post?.is_private ?? false}
+                                error={errors.recipients}
+                            />
 
                             <div className="grid gap-2">
                                 <Label htmlFor="body" className="text-base">
@@ -138,8 +156,31 @@ export default function PostForm({ post, categories }: Props) {
                                     name="attachments[]"
                                     type="file"
                                     multiple
-                                    className="block w-full rounded-md border border-dashed p-4 text-base file:mr-4 file:rounded-md file:border-0 file:bg-secondary file:px-4 file:py-2 file:font-medium"
+                                    className="peer sr-only"
+                                    onChange={(event) =>
+                                        setChosenFiles(
+                                            Array.from(
+                                                event.target.files ?? [],
+                                            ).map((file) => file.name),
+                                        )
+                                    }
                                 />
+                                <label
+                                    htmlFor="attachments"
+                                    className="flex cursor-pointer flex-col gap-1 rounded-md border border-dashed bg-card p-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:bg-accent"
+                                >
+                                    <span className="inline-flex items-center gap-2 font-medium">
+                                        <Paperclip className="size-4" />
+                                        {chosenFiles.length === 0
+                                            ? 'Klik om bestanden te kiezen'
+                                            : `${chosenFiles.length} ${chosenFiles.length === 1 ? 'bestand' : 'bestanden'} gekozen (klik om te wijzigen)`}
+                                    </span>
+                                    {chosenFiles.length > 0 && (
+                                        <span className="text-sm break-all text-muted-foreground">
+                                            {chosenFiles.join(', ')}
+                                        </span>
+                                    )}
+                                </label>
                                 <p className="text-sm text-muted-foreground">
                                     Maximaal 50 MB per bestand.
                                 </p>
@@ -153,18 +194,23 @@ export default function PostForm({ post, categories }: Props) {
                                 />
                             </div>
 
-                            <div className="flex items-center gap-3">
-                                <Checkbox
-                                    id="pinned"
-                                    name="pinned"
-                                    value="1"
-                                    defaultChecked={post?.pinned ?? false}
-                                />
-                                <Label htmlFor="pinned" className="text-base">
-                                    Vastzetten bovenaan (voor belangrijke
-                                    mededelingen)
-                                </Label>
-                            </div>
+                            {auth.user.is_admin && (
+                                <div className="flex items-center gap-3">
+                                    <Checkbox
+                                        id="pinned"
+                                        name="pinned"
+                                        value="1"
+                                        defaultChecked={post?.pinned ?? false}
+                                    />
+                                    <Label
+                                        htmlFor="pinned"
+                                        className="text-base"
+                                    >
+                                        Vastzetten bovenaan (voor belangrijke
+                                        mededelingen)
+                                    </Label>
+                                </div>
+                            )}
 
                             {progress && (
                                 <progress

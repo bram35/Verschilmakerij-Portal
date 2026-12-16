@@ -20,6 +20,11 @@ class DatabaseSeeder extends Seeder
             'email' => 'beheerder@example.com',
         ]);
 
+        User::factory()->poster()->create([
+            'name' => 'Test Poster',
+            'email' => 'poster@example.com',
+        ]);
+
         User::factory()->create([
             'name' => 'Test Gebruiker',
             'email' => 'gebruiker@example.com',

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'user_id', 'title', 'body', 'pinned', 'absent_from', 'absent_until'])]
+#[Fillable(['category_id', 'user_id', 'title', 'body', 'pinned', 'is_private', 'absent_from', 'absent_until'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
@@ -21,6 +21,7 @@ class Post extends Model
     {
         return [
             'pinned' => 'boolean',
+            'is_private' => 'boolean',
             'absent_from' => 'date:Y-m-d',
             'absent_until' => 'date:Y-m-d',
         ];
@@ -58,6 +59,16 @@ class Post extends Model
     }
 
     /**
+     * The people a private post is meant for (besides its author and the beheerders).
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function recipients(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'post_recipients');
+    }
+
+    /**
      * @return HasMany<Attachment, $this>
      */
     public function attachments(): HasMany
@@ -72,13 +83,37 @@ class Post extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if (! $user->is_admin) {
-            $query->whereHas('category', fn (Builder $q) => $q->where('admin_only', false));
+        if ($user->is_admin) {
+            return;
         }
+
+        $query->whereHas('category', fn (Builder $q) => $q->where('admin_only', false))
+            ->where(fn (Builder $q) => $q
+                ->where('posts.is_private', false)
+                ->orWhereHas('recipients', fn (Builder $r) => $r->where('users.id', $user->id))
+                ->orWhere('posts.user_id', $user->id));
     }
 
     public function isVisibleTo(User $user): bool
     {
-        return $user->is_admin || ! $this->category->admin_only;
+        if ($user->is_admin) {
+            return true;
+        }
+
+        if ($this->category->admin_only) {
+            return false;
+        }
+
+        return $this->user_id === $user->id
+            || ! $this->is_private
+            || $this->recipients()->where('users.id', $user->id)->exists();
+    }
+
+    /**
+     * Beheerders may change every post, posters only their own.
+     */
+    public function isManageableBy(User $user): bool
+    {
+        return $user->is_admin || ($user->can_post && $this->user_id === $user->id);
     }
 }

@@ -8,6 +8,7 @@ use App\Support\RichText;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,6 +42,8 @@ class AbsenceController extends Controller
 
     public function edit(Post $post): Response
     {
+        Gate::authorize('manage-post', $post);
+
         abort_if($post->absent_from === null, 404);
 
         return Inertia::render('berichten/ziekmelding', [
@@ -56,6 +59,8 @@ class AbsenceController extends Controller
 
     public function update(Request $request, Post $post): RedirectResponse
     {
+        Gate::authorize('manage-post', $post);
+
         abort_if($post->absent_from === null, 404);
 
         $post->update($this->attributes($this->validateAbsence($request)));

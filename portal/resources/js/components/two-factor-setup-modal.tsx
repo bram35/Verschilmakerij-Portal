@@ -104,7 +104,7 @@ function TwoFactorSetupStep({
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
                         <span className="relative bg-card px-2 py-1">
-                            or, enter the code manually
+                            of typ de code over
                         </span>
                     </div>
 
@@ -210,7 +210,7 @@ function TwoFactorVerificationStep({
                                 onClick={onBack}
                                 disabled={processing}
                             >
-                                Back
+                                Terug
                             </Button>
                             <Button
                                 type="submit"
@@ -262,27 +262,27 @@ export default function TwoFactorSetupModal({
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
+                title: 'Inloggen in twee stappen staat aan',
                 description:
-                    'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                    'Inloggen in twee stappen staat nu aan. Scan de QR-code of typ de code over in je authenticator-app.',
+                buttonText: 'Sluiten',
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
+                title: 'Code controleren',
                 description:
-                    'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                    'Typ de code van 6 cijfers uit je authenticator-app',
+                buttonText: 'Verder',
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
+            title: 'Inloggen in twee stappen aanzetten',
             description:
-                'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+                'Scan de QR-code met je authenticator-app, of typ de code over',
+            buttonText: 'Verder',
         };
     }, [twoFactorEnabled, showVerificationStep]);
 

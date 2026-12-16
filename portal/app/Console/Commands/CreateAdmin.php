@@ -30,7 +30,7 @@ class CreateAdmin extends Command
             'name' => $name,
             'email' => strtolower($email),
             'password' => $password,
-            'is_admin' => true,
+            'role' => User::ROLE_ADMIN,
         ])->forceFill(['email_verified_at' => now()])->save();
 
         $this->info("Beheerder {$email} is aangemaakt.");

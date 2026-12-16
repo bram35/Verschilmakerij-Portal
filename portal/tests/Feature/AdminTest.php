@@ -15,7 +15,7 @@ test('users cannot reach the beheer pages', function () {
         'name' => 'Hacker',
         'email' => 'hacker@example.com',
         'password' => 'password',
-        'is_admin' => true,
+        'role' => 'beheerder',
     ])->assertForbidden();
 
     expect(User::count())->toBe(1);
@@ -32,7 +32,7 @@ test('admins can create an account with email and password', function () {
         'name' => 'Jan Jansen',
         'email' => 'jan@example.com',
         'password' => 'geheim1234',
-        'is_admin' => false,
+        'role' => 'gebruiker',
     ])->assertRedirect(route('admin.users.index'));
 
     $user = User::where('email', 'jan@example.com')->sole();
@@ -57,7 +57,7 @@ test('admins can change role and password of an account', function () {
         'name' => 'Nieuwe Naam',
         'email' => $user->email,
         'password' => 'nieuwwachtwoord',
-        'is_admin' => true,
+        'role' => 'beheerder',
     ])->assertRedirect(route('admin.users.index'));
 
     $user->refresh();
@@ -74,7 +74,7 @@ test('leaving the password empty keeps the old password', function () {
         'name' => $user->name,
         'email' => $user->email,
         'password' => '',
-        'is_admin' => false,
+        'role' => 'gebruiker',
     ])->assertSessionHasNoErrors();
 
     expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
@@ -86,8 +86,8 @@ test('admins cannot demote or delete themselves', function () {
     $this->actingAs($admin)->put(route('admin.users.update', $admin), [
         'name' => $admin->name,
         'email' => $admin->email,
-        'is_admin' => false,
-    ])->assertSessionHasErrors('is_admin');
+        'role' => 'gebruiker',
+    ])->assertSessionHasErrors('role');
 
     $this->actingAs($admin)->delete(route('admin.users.destroy', $admin))->assertSessionHasErrors('user');
 

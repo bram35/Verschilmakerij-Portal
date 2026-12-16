@@ -25,7 +25,14 @@ export function formatSize(bytes: number): string {
         return `${Math.round(bytes / 1024)} KB`;
     }
 
-    return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+    if (bytes < 1024 * 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+    }
+
+    return `${(bytes / (1024 * 1024 * 1024))
+        .toFixed(1)
+        .replace(/\.0$/, '')
+        .replace('.', ',')} GB`;
 }
 
 export function formatDay(value: string): string {

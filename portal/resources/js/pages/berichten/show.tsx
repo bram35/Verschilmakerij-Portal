@@ -1,5 +1,13 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CalendarX, Lock, Pencil, Pin, Trash2 } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    CalendarX,
+    Lock,
+    Pencil,
+    Pin,
+    Trash2,
+    UsersRound,
+} from 'lucide-react';
 import FileRow from '@/components/file-row';
 import RichText from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
@@ -8,9 +16,13 @@ import { download } from '@/routes/attachments';
 import { destroy, edit, index } from '@/routes/posts';
 import type { Post } from '@/types';
 
-export default function PostShow({ post }: { post: Post }) {
-    const { auth } = usePage().props;
-
+export default function PostShow({
+    post,
+    canManage,
+}: {
+    post: Post;
+    canManage: boolean;
+}) {
     const remove = () => {
         if (confirm('Weet je zeker dat je dit bericht wilt verwijderen?')) {
             router.delete(destroy(post.id).url);
@@ -48,7 +60,26 @@ export default function PostShow({ post }: { post: Post }) {
                             </>
                         )}
                     </p>
-                    <h1 className="text-3xl font-semibold">{post.title}</h1>
+                    <h1 className="text-3xl font-light md:text-4xl">
+                        {post.title}
+                    </h1>
+                    {post.is_private && (
+                        <p className="flex items-start gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+                            <UsersRound className="mt-0.5 size-4 shrink-0" />
+                            <span>
+                                <span className="font-semibold">
+                                    Alleen te lezen door:{' '}
+                                </span>
+                                {[
+                                    ...(post.recipients ?? []).map(
+                                        (r) => r.name,
+                                    ),
+                                    ...(post.author ? [post.author.name] : []),
+                                ].join(', ')}{' '}
+                                en de beheerders
+                            </span>
+                        </p>
+                    )}
                     {post.pinned && (
                         <p className="inline-flex items-center gap-1 text-sm font-medium">
                             <Pin className="size-4" />
@@ -86,7 +117,7 @@ export default function PostShow({ post }: { post: Post }) {
                     </section>
                 )}
 
-                {auth.user.is_admin && (
+                {canManage && (
                     <div className="flex flex-wrap gap-3 border-t pt-6">
                         <Button asChild size="lg" variant="outline">
                             <Link href={edit(post.id)}>

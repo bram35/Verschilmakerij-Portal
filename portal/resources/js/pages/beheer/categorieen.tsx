@@ -23,7 +23,7 @@ export default function Categories({ categories }: { categories: Category[] }) {
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">Categorieën</h1>
+                    <h1 className="text-3xl font-light">Categorieën</h1>
                     <p className="mt-1 text-muted-foreground">
                         Berichten in een categorie met "Alleen beheerders" zijn
                         onzichtbaar voor gewone gebruikers.

@@ -21,6 +21,7 @@ export type PostListItem = {
     category: Category;
     attachments_count: number;
     pinned: boolean;
+    is_private: boolean;
     is_new: boolean;
     absent_from: string | null;
     absent_until: string | null;
@@ -33,13 +34,22 @@ export type Post = {
     body: string | null;
     category_id: number;
     pinned: boolean;
+    is_private: boolean;
     absent_from: string | null;
     absent_until: string | null;
     category?: Category;
     author?: { id: number; name: string } | null;
     attachments: StoredFile[];
+    recipients?: { id: number; name: string }[];
+    recipient_ids?: number[];
     created_at: string;
     updated_at: string;
+};
+
+export type Person = {
+    id: number;
+    name: string;
+    is_active: boolean;
 };
 
 export type Paginated<T> = {

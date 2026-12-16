@@ -68,7 +68,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch a setup key']);
+            setErrors((prev) => [
+                ...prev,
+                'De code kon niet worden opgehaald. Probeer het opnieuw.',
+            ]);
             setManualSetupKey(null);
         }
     }, [submit]);
@@ -79,7 +82,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = (await submit(recoveryCodes())) as string[];
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch recovery codes']);
+            setErrors((prev) => [
+                ...prev,
+                'De herstelcodes konden niet worden opgehaald. Probeer het opnieuw.',
+            ]);
             setRecoveryCodesList([]);
         }
     }, [submit]);

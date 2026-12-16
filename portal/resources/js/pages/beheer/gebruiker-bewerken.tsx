@@ -1,19 +1,27 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, Ban, CircleCheck, Trash2 } from 'lucide-react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import RolePicker from '@/components/role-picker';
+import type { Role } from '@/components/role-picker';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { destroy, index, update } from '@/routes/admin/users';
+import {
+    activate,
+    deactivate,
+    destroy,
+    index,
+    update,
+} from '@/routes/admin/users';
 
 type EditableUser = {
     id: number;
     name: string;
     email: string;
-    is_admin: boolean;
+    role: Role;
+    is_active: boolean;
 };
 
 export default function EditUser({
@@ -36,6 +44,24 @@ export default function EditUser({
         }
     };
 
+    const toggleActive = () => {
+        if (user.is_active) {
+            if (
+                confirm(
+                    `${user.name} kan dan niet meer inloggen. Berichten en bestanden blijven bewaard. Doorgaan?`,
+                )
+            ) {
+                router.post(
+                    deactivate(user.id).url,
+                    {},
+                    { preserveScroll: true },
+                );
+            }
+        } else {
+            router.post(activate(user.id).url, {}, { preserveScroll: true });
+        }
+    };
+
     return (
         <>
             <Head title={`${user.name} bewerken`} />
@@ -50,7 +76,14 @@ export default function EditUser({
                     </Button>
                 </div>
 
-                <h1 className="text-2xl font-semibold">{user.name} bewerken</h1>
+                <h1 className="text-3xl font-light">{user.name} bewerken</h1>
+
+                {!user.is_active && (
+                    <p className="flex items-center gap-2 rounded-lg border-2 border-dashed px-4 py-3 font-medium">
+                        <Ban className="size-5 shrink-0" />
+                        Dit account is gedeactiveerd en kan niet inloggen.
+                    </p>
+                )}
 
                 <Form
                     {...update.form(user.id)}
@@ -99,33 +132,23 @@ export default function EditUser({
                                 </p>
                                 <InputError message={formErrors.password} />
                             </div>
-                            <div className="flex items-center gap-3">
-                                <Checkbox
-                                    id="is_admin"
-                                    name="is_admin"
-                                    value="1"
-                                    defaultChecked={user.is_admin}
-                                    disabled={isSelf}
-                                />
-                                <Label htmlFor="is_admin">
-                                    Beheerder (mag berichten plaatsen en
-                                    accounts beheren)
-                                </Label>
-                            </div>
+                            <RolePicker
+                                defaultValue={user.role}
+                                disabled={isSelf}
+                            />
                             {isSelf && (
                                 <>
                                     <input
                                         type="hidden"
-                                        name="is_admin"
-                                        value="1"
+                                        name="role"
+                                        value="beheerder"
                                     />
                                     <p className="text-sm text-muted-foreground">
-                                        Je kunt jezelf geen gewone gebruiker
-                                        maken.
+                                        Je kunt je eigen rol niet veranderen.
                                     </p>
                                 </>
                             )}
-                            <InputError message={formErrors.is_admin} />
+                            <InputError message={formErrors.role} />
                             <Button
                                 type="submit"
                                 size="lg"
@@ -140,20 +163,57 @@ export default function EditUser({
                 </Form>
 
                 {!isSelf && (
-                    <div className="border-t pt-6">
-                        <Button
-                            variant="destructive"
-                            size="lg"
-                            onClick={remove}
-                        >
-                            <Trash2 />
-                            Account verwijderen
-                        </Button>
+                    <section className="flex flex-col gap-4 border-t pt-6">
+                        <h2 className="text-lg font-semibold">Account</h2>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+                                <p className="font-semibold">
+                                    {user.is_active
+                                        ? 'Tijdelijk blokkeren'
+                                        : 'Weer toegang geven'}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {user.is_active
+                                        ? 'Deze persoon kan dan niet meer inloggen. Alles blijft bewaard en je kunt het later weer activeren.'
+                                        : 'Deze persoon kan dan weer inloggen met het bestaande wachtwoord.'}
+                                </p>
+                                <Button
+                                    variant="outline"
+                                    size="lg"
+                                    className="mt-auto self-start"
+                                    onClick={toggleActive}
+                                >
+                                    {user.is_active ? <Ban /> : <CircleCheck />}
+                                    {user.is_active
+                                        ? 'Account deactiveren'
+                                        : 'Account activeren'}
+                                </Button>
+                            </div>
+                            <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+                                <p className="font-semibold">
+                                    Voorgoed verwijderen
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Het account en de eigen bestanden worden
+                                    gewist. Dit kan niet ongedaan worden
+                                    gemaakt.
+                                </p>
+                                <Button
+                                    variant="destructive"
+                                    size="lg"
+                                    className="mt-auto self-start"
+                                    onClick={remove}
+                                >
+                                    <Trash2 />
+                                    Account verwijderen
+                                </Button>
+                            </div>
+                        </div>
                         <InputError
                             className="mt-2"
                             message={errors.user as string | undefined}
                         />
-                    </div>
+                    </section>
                 )}
             </div>
         </>

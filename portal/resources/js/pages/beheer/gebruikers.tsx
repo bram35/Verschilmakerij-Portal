@@ -1,9 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, ShieldCheck, UserPlus } from 'lucide-react';
+import { Ban, Pencil, UserPlus } from 'lucide-react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import RolePicker, { roleTitle } from '@/components/role-picker';
+import type { Role } from '@/components/role-picker';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -13,7 +14,8 @@ type ListedUser = {
     id: number;
     name: string;
     email: string;
-    is_admin: boolean;
+    role: Role;
+    deactivated_at: string | null;
 };
 
 export default function Users({
@@ -28,7 +30,7 @@ export default function Users({
             <Head title="Gebruikers" />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-6">
-                <h1 className="text-2xl font-semibold">Gebruikers</h1>
+                <h1 className="text-3xl font-light">Gebruikers</h1>
 
                 <section>
                     <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
@@ -82,17 +84,8 @@ export default function Users({
                                     </p>
                                     <InputError message={errors.password} />
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Checkbox
-                                        id="is_admin"
-                                        name="is_admin"
-                                        value="1"
-                                    />
-                                    <Label htmlFor="is_admin">
-                                        Beheerder (mag berichten plaatsen en
-                                        accounts beheren)
-                                    </Label>
-                                </div>
+                                <RolePicker />
+                                <InputError message={errors.role} />
                                 <Button
                                     type="submit"
                                     size="lg"
@@ -117,13 +110,22 @@ export default function Users({
                                 key={user.id}
                                 className="flex items-center gap-3 py-3"
                             >
-                                <div className="min-w-0 flex-1">
-                                    <p className="flex items-center gap-2 font-medium">
+                                <div
+                                    className={
+                                        user.deactivated_at
+                                            ? 'min-w-0 flex-1 opacity-60'
+                                            : 'min-w-0 flex-1'
+                                    }
+                                >
+                                    <p className="flex flex-wrap items-center gap-2 font-medium">
                                         {user.name}
-                                        {user.is_admin && (
-                                            <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                                                <ShieldCheck className="size-3" />
-                                                Beheerder
+                                        <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+                                            {roleTitle(user.role)}
+                                        </span>
+                                        {user.deactivated_at && (
+                                            <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
+                                                <Ban className="size-3" />
+                                                Gedeactiveerd
                                             </span>
                                         )}
                                     </p>

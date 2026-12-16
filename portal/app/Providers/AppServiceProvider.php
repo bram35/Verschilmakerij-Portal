@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Post;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -28,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::define('admin', fn (User $user): bool => $user->is_admin);
+        Gate::define('post', fn (User $user): bool => $user->can_post);
+        Gate::define('manage-post', fn (User $user, Post $post): bool => $post->isManageableBy($user));
     }
 
     /**

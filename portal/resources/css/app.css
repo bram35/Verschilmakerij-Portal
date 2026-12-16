@@ -7,11 +7,73 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Lettertypes van waardelabrivierenland.nl, lokaal meegeleverd. */
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/fira-400.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/fira-500.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/fira-700.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/fira-400-italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/fira-500-italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Fira Sans';
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/fira-700-italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Merriweather';
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url('../fonts/merriweather.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Merriweather';
+    font-style: italic;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url('../fonts/merriweather-italic.woff2') format('woff2');
+}
+
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Fira Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Merriweather', Georgia, ui-serif, serif;
+
+    --color-sage: var(--sage);
+    --color-sign: var(--sign);
+    --color-sign-foreground: var(--sign-foreground);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -61,75 +123,83 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Kleuren van waardelabrivierenland.nl: papier, inkt-groen, salie en zand. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --background: #f2eee1;
+    --foreground: #1e3b2a;
+    --card: #fbf9f2;
+    --card-foreground: #1e3b2a;
+    --popover: #fbf9f2;
+    --popover-foreground: #1e3b2a;
+    --primary: #2e5a42;
+    --primary-foreground: #f2eee1;
+    --secondary: #e1d9c1;
+    --secondary-foreground: #1e3b2a;
+    --muted: #e9e3d1;
+    --muted-foreground: #5b6b5f;
+    --accent: #e1d9c1;
+    --accent-foreground: #1e3b2a;
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --border: rgba(30, 59, 42, 0.18);
+    --input: rgba(30, 59, 42, 0.28);
+    --ring: #86b79a;
+    --sage: #86b79a;
+    --sign: #eee400;
+    --sign-foreground: #151515;
+    --chart-1: #2e5a42;
+    --chart-2: #86b79a;
+    --chart-3: #e1d9c1;
+    --chart-4: #eee400;
+    --chart-5: #5b6b5f;
+    --radius: 0.5rem;
+    --sidebar: #fbf9f2;
+    --sidebar-foreground: #1e3b2a;
+    --sidebar-primary: #2e5a42;
+    --sidebar-primary-foreground: #f2eee1;
+    --sidebar-accent: #e1d9c1;
+    --sidebar-accent-foreground: #1e3b2a;
+    --sidebar-border: rgba(30, 59, 42, 0.18);
+    --sidebar-ring: #86b79a;
 }
 
+/* Donkere versie: diep bosgroen met papierkleurige tekst. */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #13241a;
+    --foreground: #f2eee1;
+    --card: #1a2f22;
+    --card-foreground: #f2eee1;
+    --popover: #1a2f22;
+    --popover-foreground: #f2eee1;
+    --primary: #86b79a;
+    --primary-foreground: #13241a;
+    --secondary: #24402f;
+    --secondary-foreground: #f2eee1;
+    --muted: #24402f;
+    --muted-foreground: #a9b8ad;
+    --accent: #24402f;
+    --accent-foreground: #f2eee1;
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --border: rgba(242, 238, 225, 0.14);
+    --input: rgba(242, 238, 225, 0.22);
+    --ring: #86b79a;
+    --sage: #86b79a;
+    --sign: #eee400;
+    --sign-foreground: #151515;
+    --chart-1: #86b79a;
+    --chart-2: #e1d9c1;
+    --chart-3: #eee400;
+    --chart-4: #a9b8ad;
+    --chart-5: #2e5a42;
+    --sidebar: #1a2f22;
+    --sidebar-foreground: #f2eee1;
+    --sidebar-primary: #86b79a;
+    --sidebar-primary-foreground: #13241a;
+    --sidebar-accent: #24402f;
+    --sidebar-accent-foreground: #f2eee1;
+    --sidebar-border: rgba(242, 238, 225, 0.14);
+    --sidebar-ring: #86b79a;
 }
 
 @layer base {
@@ -140,6 +210,76 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /*
+     * Scrollbalk: ruimte altijd vrijhouden, zodat de pagina niet verspringt als een
+     * pagina langer of korter wordt of als een menu of venster opengaat. De kleuren
+     * volgen licht/donker.
+     */
+    html {
+        color-scheme: light;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--foreground) 28%, transparent)
+            transparent;
+    }
+    html.dark {
+        color-scheme: dark;
+    }
+    /* Menu's en vensters zetten het scrollen even uit; de vrije ruimte blijft al staan. */
+    html body[data-scroll-locked] {
+        margin-right: 0 !important;
+        padding-right: 0 !important;
+        --removed-body-scroll-bar-size: 0px;
+    }
+
+    /* Paginatitels in het schreeflettertype van de website. */
+    h1 {
+        font-family: var(--font-display);
+        font-weight: 300;
+        letter-spacing: -0.01em;
+    }
+}
+
+/* Foto van het gebouw als achtergrond, zacht vervagend naar de themakleur. */
+@layer components {
+    .page-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: -10;
+        pointer-events: none;
+        overflow: hidden;
+    }
+    .page-backdrop::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('../images/achtergrond.jpg') center 40% / cover
+            no-repeat;
+        filter: saturate(0.85);
+    }
+    .page-backdrop::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--background) 76%, transparent) 0%,
+            color-mix(in srgb, var(--background) 86%, transparent) 40%,
+            var(--background) 80%
+        );
+    }
+    .dark .page-backdrop::before {
+        filter: saturate(0.6) brightness(0.6);
+    }
+    .dark .page-backdrop::after {
+        background: linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--background) 78%, transparent) 0%,
+            color-mix(in srgb, var(--background) 88%, transparent) 40%,
+            var(--background) 80%
+        );
+    }
 }
 
 /* Opgemaakte tekst in berichten (en in de editor). */
@@ -148,8 +288,9 @@
         margin-top: 0.75em;
     }
     .rich-text h2 {
+        font-family: var(--font-display);
         font-size: 1.35em;
-        font-weight: 600;
+        font-weight: 700;
         margin-top: 1.25em;
     }
     .rich-text h3 {
@@ -172,7 +313,7 @@
         margin: 0;
     }
     .rich-text blockquote {
-        border-left: 3px solid var(--border);
+        border-left: 3px solid var(--sage);
         padding-left: 1em;
         color: var(--muted-foreground);
     }

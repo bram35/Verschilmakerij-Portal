@@ -41,7 +41,7 @@ export default function Ziekmelding({ absence }: { absence: Absence | null }) {
                     </Button>
                 </div>
 
-                <h1 className="text-2xl font-semibold">
+                <h1 className="text-3xl font-light">
                     {isNew ? 'Ziekmelding doorgeven' : 'Ziekmelding bewerken'}
                 </h1>
 

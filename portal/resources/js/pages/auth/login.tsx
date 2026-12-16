@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,9 @@ type Props = {
 };
 
 export default function Login({ status }: Props) {
+    // Messages from a redirect, e.g. "Dit account is gedeactiveerd".
+    const pageErrors = usePage().props.errors;
+
     return (
         <>
             <Head title="Inloggen" />
@@ -37,7 +40,9 @@ export default function Login({ status }: Props) {
                                     autoComplete="email"
                                     placeholder="naam@voorbeeld.nl"
                                 />
-                                <InputError message={errors.email} />
+                                <InputError
+                                    message={errors.email ?? pageErrors.email}
+                                />
                             </div>
 
                             <div className="grid gap-2">

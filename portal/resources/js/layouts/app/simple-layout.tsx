@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ThemeToggle from '@/components/theme-toggle';
+import WaardelabLogo from '@/components/waardelab-logo';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { home, logout } from '@/routes';
@@ -9,16 +10,18 @@ import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as filesIndex } from '@/routes/files';
 import { index as postsIndex } from '@/routes/posts';
+import { index as presenceIndex } from '@/routes/presence';
 import { edit as profileEdit } from '@/routes/profile';
 import type { NavItem } from '@/types';
 
 export default function SimpleLayout({ children }: { children: ReactNode }) {
-    const { auth, name } = usePage().props;
+    const { auth } = usePage().props;
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
     const items: NavItem[] = [
         { title: 'Start', href: home() },
         { title: 'Berichten', href: postsIndex() },
+        { title: 'Wie is er?', href: presenceIndex() },
         { title: 'Mijn bestanden', href: filesIndex() },
         ...(auth.user?.is_admin
             ? [
@@ -31,11 +34,12 @@ export default function SimpleLayout({ children }: { children: ReactNode }) {
     ];
 
     return (
-        <div className="min-h-svh bg-background">
-            <header className="border-b">
+        <div className="relative isolate min-h-svh bg-background">
+            <div className="page-backdrop" aria-hidden="true" />
+            <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-                    <Link href={home()} className="text-lg font-semibold">
-                        {name}
+                    <Link href={home()} aria-label="Naar de startpagina">
+                        <WaardelabLogo />
                     </Link>
                     <div className="ml-auto flex items-center gap-1">
                         <ThemeToggle />
@@ -43,7 +47,7 @@ export default function SimpleLayout({ children }: { children: ReactNode }) {
                             href={logout()}
                             as="button"
                             onClick={() => router.flushAll()}
-                            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent"
+                            className="rounded-full border border-input px-4 py-1.5 text-sm font-medium hover:bg-accent"
                             data-test="logout-button"
                         >
                             Uitloggen
@@ -59,11 +63,11 @@ export default function SimpleLayout({ children }: { children: ReactNode }) {
                                 href={item.href}
                                 prefetch
                                 className={cn(
-                                    'rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground',
+                                    'rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground',
                                     (item.title === 'Start'
                                         ? isCurrentUrl(item.href)
                                         : isCurrentOrParentUrl(item.href)) &&
-                                        'bg-accent text-foreground',
+                                        'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
                                 )}
                             >
                                 {item.title}

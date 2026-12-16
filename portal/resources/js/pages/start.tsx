@@ -2,18 +2,26 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     CalendarX,
+    ChevronDown,
     ExternalLink,
     FileText,
     Pin,
     Plus,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import PresenceBadge from '@/components/presence-badge';
+import type { DayState } from '@/components/presence-badge';
+import PrivateBadge from '@/components/private-badge';
+import { LightLabel, TrafficLightPicker } from '@/components/traffic-light';
+import type { Light } from '@/components/traffic-light';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatDay } from '@/lib/format';
 import { create as createAbsence } from '@/routes/absences';
 import { index as linksIndex } from '@/routes/admin/links';
 import { download, index as filesIndex } from '@/routes/files';
 import { create, index as postsIndex, show } from '@/routes/posts';
+import { index as presenceIndex } from '@/routes/presence';
 import type { Category, StoredFile } from '@/types';
 
 type Card = {
@@ -21,6 +29,7 @@ type Card = {
     title: string;
     excerpt: string;
     category: Category;
+    is_private: boolean;
     is_new: boolean;
     created_at: string;
 };
@@ -36,9 +45,12 @@ type Props = {
     pinned: Card[];
     latest: Card[];
     absences: Absence[];
+    calendarToday: ({ id: number; name: string } & DayState)[];
     unreadCount: number;
     quickLinks: { id: number; title: string; url: string }[];
     recentFiles: StoredFile[];
+    myLight: Light | null;
+    lights: { id: number; name: string; light: Light }[];
 };
 
 function greeting(): string {
@@ -59,11 +71,19 @@ export default function Start({
     pinned,
     latest,
     absences,
+    calendarToday,
     unreadCount,
     quickLinks,
     recentFiles,
+    myLight,
+    lights,
 }: Props) {
     const { auth } = usePage().props;
+    // Someone with a ziekmelding is not listed a second time from their calendar.
+    const absentNames = new Set(absences.map((a) => a.name.toLowerCase()));
+    const calendarAway = calendarToday.filter(
+        (person) => !absentNames.has(person.name.toLowerCase()),
+    );
     const firstName = auth.user.name.split(' ')[0];
     const today = new Date().toLocaleDateString('nl-NL', {
         weekday: 'long',
@@ -81,8 +101,9 @@ export default function Start({
                         <p className="text-sm text-muted-foreground first-letter:uppercase">
                             {today}
                         </p>
-                        <h1 className="text-3xl font-semibold">
-                            {greeting()}, {firstName}
+                        <h1 className="text-3xl font-light md:text-4xl">
+                            {greeting()},{' '}
+                            <strong className="font-bold">{firstName}</strong>
                         </h1>
                         <p className="mt-1 text-muted-foreground">
                             {unreadCount === 0 ? (
@@ -90,7 +111,7 @@ export default function Start({
                             ) : (
                                 <Link
                                     href={postsIndex()}
-                                    className="font-medium text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
+                                    className="font-medium text-primary underline underline-offset-4 hover:no-underline"
                                 >
                                     Je hebt {unreadCount}{' '}
                                     {unreadCount === 1
@@ -100,7 +121,7 @@ export default function Start({
                             )}
                         </p>
                     </div>
-                    {auth.user.is_admin && (
+                    {auth.user.can_post && (
                         <div className="flex flex-wrap gap-2">
                             <Button asChild size="lg">
                                 <Link href={create()}>
@@ -118,25 +139,7 @@ export default function Start({
                     )}
                 </section>
 
-                {pinned.length > 0 && (
-                    <section
-                        aria-labelledby="belangrijk"
-                        className="grid gap-3"
-                    >
-                        <h2
-                            id="belangrijk"
-                            className="flex items-center gap-2 text-lg font-semibold"
-                        >
-                            <Pin className="size-4" />
-                            Belangrijk
-                        </h2>
-                        <div className="grid gap-3 md:grid-cols-2">
-                            {pinned.map((post) => (
-                                <NewsCard key={post.id} post={post} highlight />
-                            ))}
-                        </div>
-                    </section>
-                )}
+                {pinned.length > 0 && <Important posts={pinned} />}
 
                 <div className="grid gap-8 lg:grid-cols-3">
                     <section
@@ -162,16 +165,70 @@ export default function Start({
 
                     <div className="flex flex-col gap-8">
                         <section
+                            aria-labelledby="stoplicht"
+                            className="flex flex-col gap-3"
+                        >
+                            <SectionHeading
+                                id="stoplicht"
+                                title="Stoplicht"
+                                href={presenceIndex().url}
+                                linkText="Wie is er?"
+                            />
+                            <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+                                <p className="text-sm text-muted-foreground">
+                                    Laat collega's weten of ze je vandaag mogen
+                                    storen:
+                                </p>
+                                <TrafficLightPicker current={myLight} />
+                            </div>
+                            {lights.length > 0 && (
+                                <ul className="divide-y rounded-lg border bg-card">
+                                    {lights.map((person) => (
+                                        <li
+                                            key={person.id}
+                                            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
+                                        >
+                                            <p className="font-medium">
+                                                {person.name}
+                                            </p>
+                                            <LightLabel light={person.light} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+
+                        <section
                             aria-labelledby="afwezig"
                             className="flex flex-col gap-3"
                         >
-                            <h2 id="afwezig" className="text-lg font-semibold">
-                                Vandaag afwezig
-                            </h2>
+                            <SectionHeading
+                                id="afwezig"
+                                title="Vandaag afwezig"
+                                href={presenceIndex().url}
+                                linkText="Wie is er?"
+                            />
+                            {calendarAway.length > 0 && (
+                                <ul className="divide-y rounded-lg border bg-card">
+                                    {calendarAway.map((person) => (
+                                        <li
+                                            key={person.id}
+                                            className="flex items-center justify-between gap-3 px-4 py-3"
+                                        >
+                                            <p className="font-medium">
+                                                {person.name}
+                                            </p>
+                                            <PresenceBadge day={person} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                             {absences.length === 0 ? (
-                                <Empty>Iedereen is er vandaag.</Empty>
+                                calendarAway.length === 0 && (
+                                    <Empty>Iedereen is er vandaag.</Empty>
+                                )
                             ) : (
-                                <ul className="divide-y rounded-lg border">
+                                <ul className="divide-y rounded-lg border bg-card">
                                     {absences.map((absence) => (
                                         <li key={absence.id}>
                                             <Link
@@ -214,7 +271,7 @@ export default function Start({
                                         : 'Er zijn nog geen links.'}
                                 </Empty>
                             ) : (
-                                <ul className="divide-y rounded-lg border">
+                                <ul className="divide-y rounded-lg border bg-card">
                                     {quickLinks.map((link) => (
                                         <li key={link.id}>
                                             <a
@@ -252,7 +309,7 @@ export default function Start({
                                     </Link>
                                 </Empty>
                             ) : (
-                                <ul className="divide-y rounded-lg border">
+                                <ul className="divide-y rounded-lg border bg-card">
                                     {recentFiles.map((file) => (
                                         <li key={file.id}>
                                             <a
@@ -276,30 +333,109 @@ export default function Start({
     );
 }
 
-function NewsCard({
-    post,
-    highlight = false,
-}: {
-    post: Card;
-    highlight?: boolean;
-}) {
+/** Pinned posts as a compact list that can be folded away; the choice is remembered. */
+function Important({ posts }: { posts: Card[] }) {
+    const [open, setOpen] = useState(true);
+    const newCount = posts.filter((post) => post.is_new).length;
+
+    useEffect(() => {
+        setOpen(localStorage.getItem('belangrijk-ingeklapt') !== '1');
+    }, []);
+
+    const toggle = () => {
+        const next = !open;
+        setOpen(next);
+        localStorage.setItem('belangrijk-ingeklapt', next ? '0' : '1');
+    };
+
+    return (
+        <section
+            aria-labelledby="belangrijk"
+            className="rounded-lg border-2 border-primary bg-card"
+        >
+            <h2 id="belangrijk">
+                <button
+                    type="button"
+                    onClick={toggle}
+                    aria-expanded={open}
+                    aria-controls="belangrijk-lijst"
+                    className="flex w-full items-center gap-2 rounded-md px-4 py-2.5 text-left font-semibold hover:bg-accent"
+                >
+                    <Pin className="size-4 text-primary" />
+                    Belangrijk
+                    <span className="text-sm font-normal text-muted-foreground">
+                        ({posts.length})
+                    </span>
+                    {!open && newCount > 0 && (
+                        <span className="rounded-full bg-sign px-2 py-0.5 text-xs font-bold text-sign-foreground">
+                            {newCount} nieuw
+                        </span>
+                    )}
+                    <span className="ml-auto inline-flex items-center gap-1 text-sm font-normal text-muted-foreground">
+                        {open ? 'Inklappen' : 'Uitklappen'}
+                        <ChevronDown
+                            className={
+                                open
+                                    ? 'size-4 rotate-180 transition-transform'
+                                    : 'size-4 transition-transform'
+                            }
+                        />
+                    </span>
+                </button>
+            </h2>
+            {open && (
+                <ul id="belangrijk-lijst" className="divide-y border-t">
+                    {posts.map((post) => (
+                        <li key={post.id}>
+                            <Link
+                                href={show(post.id)}
+                                className="flex flex-col gap-0.5 px-4 py-2 hover:bg-accent sm:flex-row sm:items-center sm:gap-3"
+                            >
+                                <span
+                                    className={
+                                        post.is_new
+                                            ? 'flex min-w-0 items-center gap-2 font-bold sm:flex-1'
+                                            : 'flex min-w-0 items-center gap-2 font-medium sm:flex-1'
+                                    }
+                                >
+                                    {post.is_new && (
+                                        <span className="shrink-0 rounded-full bg-sign px-2 py-0.5 text-xs font-bold text-sign-foreground">
+                                            Nieuw
+                                        </span>
+                                    )}
+                                    <span className="sm:truncate">
+                                        {post.title}
+                                    </span>
+                                </span>
+                                {post.is_private && <PrivateBadge />}
+                                <span className="text-sm text-muted-foreground">
+                                    {post.category.name} ·{' '}
+                                    {formatDate(post.created_at)}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+function NewsCard({ post }: { post: Card }) {
     return (
         <Link
             href={show(post.id)}
-            className={
-                highlight
-                    ? 'flex flex-col gap-1 rounded-lg border-2 border-primary p-4 hover:bg-accent'
-                    : 'flex flex-col gap-1 rounded-lg border p-4 hover:bg-accent'
-            }
+            className="flex flex-col gap-1 rounded-lg border bg-card p-4 hover:bg-accent"
         >
             <span className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
                 {post.is_new && (
-                    <span className="font-semibold text-blue-600 dark:text-blue-400">
+                    <span className="rounded-full bg-sign px-2 py-0.5 text-xs font-bold text-sign-foreground">
                         Nieuw
                     </span>
                 )}
                 <span>{post.category.name}</span>
                 <span>{formatDate(post.created_at)}</span>
+                {post.is_private && <PrivateBadge />}
             </span>
             <span
                 className={
